@@ -13,7 +13,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
     {
         var result = await _mediator.Send(new RegisterCommand { Request = request });
 
@@ -24,12 +24,12 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequest request)
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
         var result = await _mediator.Send(new LoginCommand { Request = request });
 
         if (!result.IsSuccess)
-            return BadRequest(result);
+            return Unauthorized(result); // 🔥 أحسن من BadRequest
 
         return Ok(result);
     }

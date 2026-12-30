@@ -7,5 +7,8 @@ public class RegisterValidator : AbstractValidator<RegisterCommand>
         RuleFor(x => x.Request.Email).NotEmpty().EmailAddress();
         RuleFor(x => x.Request.Password).MinimumLength(6);
         RuleFor(x => x.Request.UserName).NotEmpty();
+        RuleFor(x => x.Request.Role)
+            .Must(r => r == "Student" || r == "Sheikh")
+            .WithMessage("Invalid role. Allowed: Student or Sheikh");
     }
 }

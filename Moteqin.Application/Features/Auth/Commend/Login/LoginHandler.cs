@@ -24,6 +24,9 @@ public class LoginHandler : IRequestHandler<LoginCommand, Result<AuthResponse>>
         if (!isPasswordValid)
             return Result<AuthResponse>.Failure("Invalid email or password");
 
+        var roles = await _userManager.GetRolesAsync(user);
+        var role = roles.FirstOrDefault(); 
+
         var token = await _jwt.GenerateToken(user);
 
         return Result<AuthResponse>.Success(new AuthResponse
@@ -31,7 +34,9 @@ public class LoginHandler : IRequestHandler<LoginCommand, Result<AuthResponse>>
             UserId = user.Id,
             UserName = user.UserName,
             Token = token,
-            ExpiresAt = DateTime.UtcNow.AddDays(7)
+            ExpiresAt = DateTime.UtcNow.AddDays(7),
+
+            Role = role
         }, "Login successful");
     }
 }

@@ -16,6 +16,7 @@ public class DailyPlanController : ControllerBase
 
   
     [HttpPost("generate")]
+    [Authorize(Roles = "Sheikh")]
     public async Task<IActionResult> Generate([FromBody] GenerateDailyPlanCommand command)
     {
         var result = await _mediator.Send(command);
@@ -59,6 +60,7 @@ public class DailyPlanController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Sheikh")]
     public async Task<IActionResult> Delete(int id)
     {
         var command = new DeleteDailyPlanCommand

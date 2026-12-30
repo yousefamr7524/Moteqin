@@ -19,6 +19,7 @@ public class RecordingsController : ControllerBase
         => User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
     [HttpPost("upload")]
+    [Authorize(Roles = "Student")]
     public async Task<IActionResult> Upload([FromForm] UploadRecordingCommand command)
     {
         var result = await _mediator.Send(command);
@@ -27,6 +28,8 @@ public class RecordingsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Roles = "Student,Sheikh")]
+
     public async Task<IActionResult> Get()
     {
         var result = await _mediator.Send(new GetUserRecordingsQuery());
@@ -35,6 +38,7 @@ public class RecordingsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Student")]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _mediator.Send(new DeleteRecordingCommand(id));

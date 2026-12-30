@@ -1,8 +1,10 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/quran")]
+[Authorize(Roles = "Sheikh,Student")]
 public class QuranController : ControllerBase
 {
     private readonly IMediator _mediator;

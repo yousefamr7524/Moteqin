@@ -20,10 +20,9 @@ builder.Services.AddDbContext<MoteqinDbContext>(options =>
 );
 #endregion
 
-#region Identity (IMPORTANT FOR AUTH)
+#region Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    // 🔥 مهم جدًا لمنع مشاكل التكرار والـ weak passwords
     options.User.RequireUniqueEmail = true;
 
     options.Password.RequireDigit = true;
@@ -61,8 +60,18 @@ builder.Services.AddAuthentication(options =>
 });
 #endregion
 
-#region Authorization (IMPORTANT)
-builder.Services.AddAuthorization();
+#region Authorization + Policies
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("SheikhOnly", policy =>
+        policy.RequireRole("Sheikh"));
+
+    options.AddPolicy("StudentOnly", policy =>
+        policy.RequireRole("Student"));
+
+    options.AddPolicy("SheikhOrStudent", policy =>
+        policy.RequireRole("Sheikh", "Student"));
+});
 #endregion
 
 #region MediatR
@@ -80,7 +89,7 @@ builder.Services.AddAutoMapper(
 );
 #endregion
 
-#region Auth Services (IMPORTANT)
+#region Services
 builder.Services.AddScoped<IJwtService, JwtService>();
 #endregion
 
@@ -110,13 +119,14 @@ builder.Services.AddControllers()
             new JsonStringEnumConverter()
         );
     });
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 #endregion
 
 var app = builder.Build();
 
-#region Pipeline (IMPORTANT ORDER FOR AUTH)
+#region Middleware Pipeline
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -125,16 +135,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// 🔥 مهم جدًا الترتيب
+// 🔥 الترتيب مهم
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 #endregion
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<MoteqinDbContext>();
-    await DbInitializer.SeedAsync(context);
-}
 
 app.Run();
